@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+{% endblock %}
+
+{% block content %}
+<div class="calculator-header">
+    <h1>Calculator Arme & Droguri</h1>
+    <div class="user-info">
+        <span>Bun venit, {{ session.username }}</span>
+        <a href="{{ url_for('logout') }}" class="btn-logout">Deconectare</a>
+        {% if session.username in admin_users %}
+        <a href="{{ url_for('admin_panel') }}" class="btn-admin">Panou Admin</a>
+        {% endif %}
+    </div>
+</div>
+
+{% if session.username in admin_users %}
+<div class="admin-calculator-section">
+    <div class="admin-quick-actions">
+        <h3>Acțiuni Administrative</h3>
+        <div class="admin-buttons">
+            <a href="{{ url_for('admin_panel') }}" class="btn-admin-calc">📊 Panou Complet</a>
+            <button onclick="generateQuickKey()" class="btn-admin-calc">🔑 Generează Cheie</button>
+            <button onclick="showUsersList()" class="btn-admin-calc">👥 Vezi Utilizatori</button>
+            <button onclick="showKeysList()" class="btn-admin-calc">🗝️ Vezi Chei</button>
+        </div>
+        
+        <!-- Quick Key Generation Result -->
+        <div id="quickKeyResult" class="quick-result" style="display: none;">
+            <p><strong>Cheie generată:</strong> <span id="generatedKey"></span></p>
+            <button onclick="copyToClipboard()" class="btn-copy">Copiază</button>
+        </div>
+        
+        <!-- Quick Lists -->
+        <div id="quickUsersList" class="quick-list" style="display: none;">
+            <h4>Utilizatori Activi</h4>
+            <div id="usersContent"></div>
+        </div>
+        
+        <div id="quickKeysList" class="quick-list" style="display: none;">
+            <h4>Chei Disponibile</h4>
+            <div id="keysContent"></div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="toggle-buttons">
+    <button id="btn-arme" onclick="showCalculator('arme')" class="active">Calculator Arme</button>
+    <button id="btn-droguri" onclick="showCalculator('droguri')">Calculator Droguri</button>
+</div>
+
+<!-- Calculator Arme -->
+<div id="calculator-arme" class="calculator" style="display: flex; flex-direction: column;">
+    <label for="arma">Selectează arma:</label>
+    <select id="arma">
+        {% for arma in arme %}
+        <option value="{{ arma }}">{{ arma }}</option>
+        {% endfor %}
+    </select>
+
+    <label for="pretOtel">Preț 1x Oțel ($):</label>
+    <input type="number" id="pretOtel" value="3800" min="0" />
+
+    <label for="procentMurdari">Procent murdari (%):</label>
+    <input type="number" id="procentMurdari" value="35" min="0" max="100" />
+
+    <label for="numarArme">Număr arme:</label>
+    <input type="number" id="numarArme" value="1" min="1" />
+
+    <label class="switch">
+        <input type="checkbox" id="fullWeapon" />
+        <span class="slider"></span>
+        <span class="label-text">Full Weapon (Extended + Suppressor)</span>
+    </label>
+
+    <div class="btn-calc" onclick="calculeazaArme()">Calculează</div>
+
+    <div class="results">
+        <p><strong>Cost bani murdari:</strong> <span id="costMurdari">-</span> $</p>
+        <p><strong>Cost total oțel folosit:</strong> <span id="afisPretOtel">-</span> $</p>
+        <p><strong>Total Oțel necesar:</strong> <span id="totalOtel">-</span></p>
+        <p><strong>Cost bani curați:</strong> <span id="costCurati">-</span> $</p>
+        <p><strong>COST TOTAL FABRICARE:</strong> <span id="costTotal">-</span> $</p>
+        <hr />
+        <p><strong>Elemente de fixare:</strong> <span id="totalFixare">-</span></p>
+        <p><strong>Cadre:</strong> <span id="totalCadre">-</span></p>
+        <p><strong>Țevi:</strong> <span id="totalTevi">-</span></p>
+        <p><strong>Mecanisme:</strong> <span id="totalMecanisme">-</span></p>
+        <p><strong>Arcuri:</strong> <span id="totalArc">-</span></p>
+        <p><strong>Cauciuc:</strong> <span id="totalCauciuc">-</span></p>
+    </div>
+</div>
+
+<!-- Calculator Droguri -->
+<div id="calculator-droguri" class="calculator">
+    <label for="cocaCount">Număr plicuri de coca dorite:</label>
+    <input type="number" id="cocaCount" value="200" min="0" />
+
+    <button class="calc-btn" onclick="calculeazaDroguri()">Calculează</button>
+
+    <div class="result" id="output"></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='calculator.js') }}"></script>
+{% endblock %}

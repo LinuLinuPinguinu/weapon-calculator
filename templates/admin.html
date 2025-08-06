@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>Panou de Administrare</h1>
+        <div class="admin-nav">
+            <a href="{{ url_for('calculator') }}" class="btn-admin-nav">Calculator</a>
+            <a href="{{ url_for('logout') }}" class="btn-logout">Deconectare</a>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Key Management Section -->
+    <div class="admin-section">
+        <h3>Managementul Cheilor de Înregistrare</h3>
+        <form method="POST" action="{{ url_for('generate_key') }}" class="mb-3">
+            <button type="submit" class="btn-admin">Generează Cheie Nouă</button>
+        </form>
+        
+        <div class="table-container">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Cheie</th>
+                        <th>Status</th>
+                        <th>Creat la</th>
+                        <th>Folosită de</th>
+                        <th>Folosită la</th>
+                        <th>Acțiuni</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for key, data in registration_keys.items() %}
+                    <tr>
+                        <td><code>{{ key }}</code></td>
+                        <td>
+                            {% if data.used %}
+                                <span class="status-used">Folosită</span>
+                            {% else %}
+                                <span class="status-unused">Disponibilă</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ data.created_at }}</td>
+                        <td>{{ data.used_by or '-' }}</td>
+                        <td>{{ data.used_at or '-' }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('delete_key', key=key) }}" style="display: inline;">
+                                <button type="submit" class="btn-delete" onclick="return confirm('Sigur doriți să ștergeți această cheie?')">Șterge</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- User Management Section -->
+    <div class="admin-section">
+        <h3>Managementul Utilizatorilor</h3>
+        <div class="table-container">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Utilizator</th>
+                        <th>Creat la</th>
+                        <th>Cheie înregistrare</th>
+                        <th>Admin</th>
+                        <th>Acțiuni</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for username, data in users.items() %}
+                    <tr>
+                        <td><strong>{{ username }}</strong></td>
+                        <td>{{ data.created_at }}</td>
+                        <td><code>{{ data.registration_key }}</code></td>
+                        <td>
+                            {% if username in admin_users %}
+                                <span class="status-admin">Da</span>
+                            {% else %}
+                                <span class="status-user">Nu</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if username not in admin_users %}
+                                <form method="POST" action="/admin/make_admin/{{ username }}" style="display: inline;">
+                                    <button type="submit" class="btn-admin-action">Fă Admin</button>
+                                </form>
+                                <form method="POST" action="/admin/delete_user/{{ username }}" style="display: inline;">
+                                    <button type="submit" class="btn-delete" onclick="return confirm('Sigur doriți să ștergeți utilizatorul {{ username }}?')">Șterge</button>
+                                </form>
+                            {% else %}
+                                {% if username != 'admin' and username != session.username %}
+                                    <form method="POST" action="/admin/remove_admin/{{ username }}" style="display: inline;">
+                                        <button type="submit" class="btn-remove-admin" onclick="return confirm('Sigur doriți să eliminați privilegiile de admin pentru {{ username }}?')">Elimină Admin</button>
+                                    </form>
+                                {% else %}
+                                    <span class="admin-protected">Protejat</span>
+                                {% endif %}
+                            {% endif %}
+                            <form method="POST" action="/admin/reset_password/{{ username }}" style="display: inline;">
+                                <input type="hidden" name="new_password" value="{{ username }}">
+                                <button type="submit" class="btn-admin-action" onclick="return confirm('Sigur doriți să resetați parola pentru {{ username }}? Noua parolă va fi: {{ username }}')">Reset Parolă</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='admin.js') }}"></script>
+{% endblock %}

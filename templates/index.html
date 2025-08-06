@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="landing-container">
+    <h1>Calculator Arme & Droguri</h1>
+    <div class="landing-content">
+        <p>Bine ați venit la calculatorul oficial pentru arme și droguri</p>
+        <div class="landing-buttons">
+            <a href="{{ url_for('login') }}" class="btn-landing">Autentificare</a>
+            <a href="{{ url_for('register') }}" class="btn-landing">Înregistrare</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

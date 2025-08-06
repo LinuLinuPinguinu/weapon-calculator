@@ -1,0 +1,15 @@
+# Pentru rularea pe PC cu XAMPP/MySQL
+Flask==2.3.3
+Flask-SQLAlchemy==3.0.5
+Werkzeug==2.3.7
+PyMySQL==1.1.0
+cryptography==41.0.4
+
+# Instalare:
+# pip install Flask Flask-SQLAlchemy Werkzeug PyMySQL cryptography
+
+# Configurarea bazei de date:
+# 1. Porniți XAMPP (Apache + MySQL)
+# 2. Accesați phpMyAdmin (http://localhost/phpmyadmin)
+# 3. Creați o bază de date numită "weapon_calculator"
+# 4. Setați variabilele de mediu sau modificați config în app_local.py
